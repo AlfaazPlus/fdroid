@@ -1,0 +1,14 @@
+keystore.*
+*.p12
+*.jks
+*.keystore
+
+fdroid/
+site/
+*.apk
+*.aab
+*.idsig
+
+__pycache__/
+*.py[cod]
+.DS_Store

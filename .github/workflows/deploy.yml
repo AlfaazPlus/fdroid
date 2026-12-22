@@ -1,0 +1,118 @@
+name: Build and Deploy F-Droid Repo
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [new-release]
+  schedule:
+    # Daily safety net in case a release webhook is missed
+    - cron: "0 6 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "apps.json"
+      - "config.yml"
+      - "metadata/**"
+      - "public/**"
+      - "scripts/**"
+      - ".github/workflows/deploy.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install fdroidserver and Android tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends aapt apksigner default-jdk-headless
+          pip install --no-cache-dir fdroidserver
+
+      - name: Prepare fdroid workspace and signing key
+        env:
+          FDROID_KEYSTORE_BASE64: ${{ secrets.FDROID_KEYSTORE_BASE64 }}
+          FDROID_KEYSTORE_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
+          FDROID_KEY_PASS: ${{ secrets.FDROID_KEY_PASS }}
+          FDROID_KEY_ALIAS: ${{ secrets.FDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          test -n "$FDROID_KEYSTORE_BASE64"
+          test -n "$FDROID_KEYSTORE_PASS"
+          test -n "$FDROID_KEY_PASS"
+          test -n "$FDROID_KEY_ALIAS"
+
+          mkdir -p fdroid/repo fdroid/metadata
+          cp config.yml fdroid/config.yml
+          cp -r metadata/. fdroid/metadata/
+
+          echo "$FDROID_KEYSTORE_BASE64" | base64 -d > fdroid/keystore.p12
+          chmod 600 fdroid/keystore.p12
+
+          {
+            printf 'repo_keyalias: %s\n' "$FDROID_KEY_ALIAS"
+            printf 'keystorepass: %s\n' "$FDROID_KEYSTORE_PASS"
+            printf 'keypass: %s\n' "$FDROID_KEY_PASS"
+          } >> fdroid/config.yml
+
+      - name: Fetch signed APKs from GitHub Releases
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/fetch-apks.py
+
+      - name: Fetch Fastlane metadata from app repositories
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/fetch-fastlane.py
+
+      - name: Build and sign F-Droid repository index
+        working-directory: fdroid
+        run: fdroid update --pretty
+
+      - name: Validate repository integrity
+        run: python3 scripts/validate-repo.py
+
+      - name: Assemble GitHub Pages artifact
+        run: |
+          set -euo pipefail
+          rm -rf site
+          mkdir -p site
+          cp -r fdroid/repo site/repo
+          cp public/CNAME site/CNAME
+          touch site/.nojekyll
+          python3 scripts/build-landing.py
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f fdroid/keystore.p12 fdroid/config.yml

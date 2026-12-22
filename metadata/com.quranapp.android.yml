@@ -1,0 +1,13 @@
+Categories:
+  - Reading
+License: GPL-3.0-only
+AuthorName: AlfaazPlus
+AuthorEmail: alfaazplus@gmail.com
+WebSite: https://quran.alfaazplus.com/
+SourceCode: https://github.com/AlfaazPlus/QuranApp
+IssueTracker: https://github.com/AlfaazPlus/QuranApp/issues
+Changelog: https://github.com/AlfaazPlus/QuranApp/releases
+Donate: https://donate.alfaazplus.com/?ref=fdroid
+AutoName: QuranApp
+# Localized summary, description, icon, feature graphic, and screenshots
+# are pulled automatically from AlfaazPlus/QuranApp fastlane/metadata/android/.

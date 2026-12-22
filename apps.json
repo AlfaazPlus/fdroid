@@ -1,0 +1,14 @@
+{
+  "repoUrl": "https://fdroid.alfaazplus.com/repo",
+  "apps": [
+    {
+      "id": "com.quranapp.android",
+      "name": "QuranApp",
+      "githubRepo": "AlfaazPlus/QuranApp",
+      "enabled": true,
+      "keepReleases": 3,
+      "assetPattern": "^.*\\.apk$",
+      "fastlanePath": "fastlane/metadata/android"
+    }
+  ]
+}
