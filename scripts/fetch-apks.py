@@ -8,6 +8,7 @@ produces zero APKs or exceeds GitHub Pages' 100 MB per-file limit.
 
 from __future__ import annotations
 
+import datetime as dt
 import hashlib
 import json
 import os
@@ -138,6 +139,12 @@ def main() -> int:
                     print(f"    Verified SHA-256 ({size / (1024 * 1024):.1f} MB)")
                 else:
                     print(f"    Downloaded ({size / (1024 * 1024):.1f} MB, sha256={actual_sha256[:12]}...)")
+
+                # `fdroid update --use-date-from-apk` reads the APK's mtime as its "added" date
+                published = release.get("published_at") or asset.get("updated_at")
+                if published:
+                    ts = dt.datetime.fromisoformat(published.replace("Z", "+00:00")).timestamp()
+                    os.utime(dest, (ts, ts))
 
                 downloaded_for_app += 1
 

@@ -8,7 +8,7 @@ on:
     # Daily safety net in case a release webhook is missed
     - cron: "0 6 * * *"
   push:
-    branches: [main]
+    branches: [master]
     paths:
       - "apps.json"
       - "config.yml"
@@ -61,9 +61,10 @@ jobs:
           test -n "$FDROID_KEY_PASS"
           test -n "$FDROID_KEY_ALIAS"
 
-          mkdir -p fdroid/repo/icons fdroid/metadata
+          mkdir -p fdroid/repo fdroid/metadata
           cp config.yml fdroid/config.yml
-          cp public/icon.png fdroid/repo/icons/icon.png
+          # repo_icon is resolved relative to fdroid/; fdroid update copies it into repo/icons/
+          cp public/icon.png fdroid/icon.png
           cp -r metadata/. fdroid/metadata/
 
           echo "$FDROID_KEYSTORE_BASE64" | base64 -d > fdroid/keystore.p12
@@ -85,9 +86,12 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/fetch-apks.py
 
+      - name: Add Builds entries so changelogs appear as "What's new"
+        run: python3 scripts/add-build-entries.py
+
       - name: Build and sign F-Droid repository index
         working-directory: fdroid
-        run: fdroid update --pretty
+        run: fdroid update --pretty --use-date-from-apk
 
       - name: Validate repository integrity
         run: python3 scripts/validate-repo.py
