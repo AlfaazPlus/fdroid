@@ -3,11 +3,11 @@
 
 repo_url: https://fdroid.alfaazplus.com/repo
 repo_name: AlfaazPlus
+repo_icon: icon.png
 repo_description: >-
-  Official F-Droid repository for open-source Android apps by AlfaazPlus,
-  including QuranApp.
+  Official F-Droid repository for open-source Android apps by AlfaazPlus.
 
 archive_older: 0
 make_current_version_link: false
 keystore: keystore.p12
-keydname: "CN=AlfaazPlus, O=AlfaazPlus, C=US"
+keydname: "CN=AlfaazPlus"

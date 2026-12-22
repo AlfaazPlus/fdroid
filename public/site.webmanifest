@@ -1,0 +1,20 @@
+{
+  "name": "AlfaazPlus F-Droid Repository",
+  "short_name": "AlfaazPlus F-Droid",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#f6fbf9",
+  "theme_color": "#008b5b",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -45,7 +45,7 @@ jobs:
       - name: Install fdroidserver and Android tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends aapt apksigner default-jdk-headless
+          sudo apt-get install -y --no-install-recommends aapt apksigner default-jdk-headless qrencode
           pip install --no-cache-dir fdroidserver
 
       - name: Prepare fdroid workspace and signing key
@@ -61,8 +61,9 @@ jobs:
           test -n "$FDROID_KEY_PASS"
           test -n "$FDROID_KEY_ALIAS"
 
-          mkdir -p fdroid/repo fdroid/metadata
+          mkdir -p fdroid/repo/icons fdroid/metadata
           cp config.yml fdroid/config.yml
+          cp public/icon.png fdroid/repo/icons/icon.png
           cp -r metadata/. fdroid/metadata/
 
           echo "$FDROID_KEYSTORE_BASE64" | base64 -d > fdroid/keystore.p12
@@ -74,15 +75,15 @@ jobs:
             printf 'keypass: %s\n' "$FDROID_KEY_PASS"
           } >> fdroid/config.yml
 
-      - name: Fetch signed APKs from GitHub Releases
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/fetch-apks.py
-
       - name: Fetch Fastlane metadata from app repositories
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/fetch-fastlane.py
+
+      - name: Fetch signed APKs and release notes from GitHub Releases
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/fetch-apks.py
 
       - name: Build and sign F-Droid repository index
         working-directory: fdroid
@@ -96,8 +97,8 @@ jobs:
           set -euo pipefail
           rm -rf site
           mkdir -p site
+          cp -r public/. site/
           cp -r fdroid/repo site/repo
-          cp public/CNAME site/CNAME
           touch site/.nojekyll
           python3 scripts/build-landing.py
 

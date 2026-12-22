@@ -12,6 +12,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import tarfile
@@ -92,13 +93,89 @@ def extract_fastlane(tar_bytes: bytes, fastlane_path: str, dest_dir: Path) -> tu
     return len(locales), files_written
 
 
+def markdown_to_plain(md: str) -> str:
+    """Convert simple Markdown release notes into clean plain text for F-Droid."""
+    lines: list[str] = []
+    for raw in md.splitlines():
+        line = raw.strip()
+        if not line:
+            if lines and lines[-1] != "":
+                lines.append("")
+            continue
+        line = re.sub(r"^#{1,6}\s+", "", line)
+        line = re.sub(r"^>\s*", "", line)
+        line = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", line)
+        line = re.sub(r"(\*\*|__)(.*?)\1", r"\2", line)
+        line = re.sub(r"`([^`]+)`", r"\1", line)
+        line = re.sub(r"^[*+]\s+", "- ", line)
+        lines.append(line)
+
+    while lines and lines[-1] == "":
+        lines.pop()
+    return "\n".join(lines).strip()
+
+
+def extract_changelogs_json(tar_bytes: bytes, changelogs_path: str, dest_dir: Path) -> int:
+    target_rel = changelogs_path.strip("/")
+    raw_bytes: bytes | None = None
+
+    with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:*") as tf:
+        for member in tf.getmembers():
+            if not member.isfile():
+                continue
+            parts = member.name.split("/", 1)
+            if len(parts) < 2 or parts[1] != target_rel:
+                continue
+            src = tf.extractfile(member)
+            if src is not None:
+                raw_bytes = src.read()
+            break
+
+    if raw_bytes is None:
+        return 0
+
+    entries = json.loads(raw_bytes.decode("utf-8"))
+    if not isinstance(entries, list):
+        return 0
+
+    cl_dir = dest_dir / "en-US" / "changelogs"
+    cl_dir.mkdir(parents=True, exist_ok=True)
+    written = 0
+
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        version_code = entry.get("version")
+        notes = entry.get("update_notes")
+        if not version_code or not notes:
+            continue
+        try:
+            ver_int = int(version_code)
+        except (TypeError, ValueError):
+            continue
+
+        out_file = cl_dir / f"{ver_int}.txt"
+        # Preserve any manual Fastlane changelog for this versionCode
+        if out_file.exists():
+            continue
+
+        plain = markdown_to_plain(str(notes))
+        if not plain:
+            continue
+        out_file.write_text(plain + "\n", encoding="utf-8")
+        written += 1
+
+    return written
+
+
 def main() -> int:
     config = json.loads(APPS_FILE.read_text(encoding="utf-8"))
     enabled_apps = [app for app in config.get("apps", []) if app.get("enabled", True)]
 
     for app in enabled_apps:
         fastlane_path = app.get("fastlanePath")
-        if not fastlane_path:
+        changelogs_path = app.get("changelogsPath")
+        if not fastlane_path and not changelogs_path:
             print(f"==> Skipping Fastlane metadata for {app['name']} (not configured)")
             continue
 
@@ -107,18 +184,25 @@ def main() -> int:
         ref = app.get("fastlaneRef")
         dest_dir = METADATA_DIR / pkg_id
 
-        print(f"==> Fetching Fastlane metadata for {app['name']} ({repo}:{fastlane_path})")
+        print(f"==> Fetching metadata for {app['name']} ({repo})")
         tar_bytes = fetch_tarball(repo, ref)
-        locale_count, file_count = extract_fastlane(tar_bytes, fastlane_path, dest_dir)
 
-        if file_count == 0:
-            print(
-                f"ERROR: No files found under '{fastlane_path}' in {repo}",
-                file=sys.stderr,
-            )
-            return 1
+        if fastlane_path:
+            locale_count, file_count = extract_fastlane(tar_bytes, fastlane_path, dest_dir)
+            if file_count == 0:
+                print(
+                    f"ERROR: No files found under '{fastlane_path}' in {repo}",
+                    file=sys.stderr,
+                )
+                return 1
+            print(f"    Synced {file_count} Fastlane file(s) across {locale_count} locale(s) -> {dest_dir}")
 
-        print(f"    Synced {file_count} file(s) across {locale_count} locale(s) -> {dest_dir}")
+        if changelogs_path:
+            try:
+                cl_count = extract_changelogs_json(tar_bytes, changelogs_path, dest_dir)
+                print(f"    Generated {cl_count} changelog(s) from {changelogs_path}")
+            except Exception as exc:
+                print(f"    WARNING: Could not parse changelogs from {changelogs_path}: {exc}")
 
     print("All Fastlane metadata synced successfully.")
     return 0
