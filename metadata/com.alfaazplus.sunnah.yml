@@ -1,0 +1,15 @@
+Categories:
+  - Religion
+  - Reading
+License: GPL-3.0-only
+AuthorName: AlfaazPlus
+AuthorEmail: alfaazplus@gmail.com
+AuthorWebSite: https://alfaazplus.com/
+WebSite: https://sunnah.alfaazplus.com/
+SourceCode: https://github.com/AlfaazPlus/SunnahApp
+IssueTracker: https://github.com/AlfaazPlus/SunnahApp/issues
+Changelog: https://github.com/AlfaazPlus/SunnahApp/releases
+Donate: https://donate.alfaazplus.com/?ref=fdroid
+AutoName: SunnahApp
+# Localized summary, description, icon, feature graphic, and screenshots
+# are pulled automatically from AlfaazPlus/SunnahApp fastlane/metadata/android/.

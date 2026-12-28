@@ -138,9 +138,8 @@ def extract_changelogs_json(tar_bytes: bytes, changelogs_path: str, dest_dir: Pa
     if not isinstance(entries, list):
         return 0
 
-    cl_dir = dest_dir / "en-US" / "changelogs"
-    cl_dir.mkdir(parents=True, exist_ok=True)
     written = 0
+    dest_root = dest_dir.resolve()
 
     for entry in entries:
         if not isinstance(entry, dict):
@@ -154,16 +153,37 @@ def extract_changelogs_json(tar_bytes: bytes, changelogs_path: str, dest_dir: Pa
         except (TypeError, ValueError):
             continue
 
-        out_file = cl_dir / f"{ver_int}.txt"
-        # Preserve any manual Fastlane changelog for this versionCode
-        if out_file.exists():
+        if isinstance(notes, str):
+            localized_notes: dict[str, str] = {"en-US": notes}
+        elif isinstance(notes, dict):
+            localized_notes = {
+                str(locale).strip().replace("_", "-"): note
+                for locale, note in notes.items()
+                if isinstance(locale, str) and isinstance(note, str)
+            }
+        else:
             continue
 
-        plain = markdown_to_plain(str(notes))
-        if not plain:
-            continue
-        out_file.write_text(plain + "\n", encoding="utf-8")
-        written += 1
+        for locale, note_text in localized_notes.items():
+            if not locale or not re.fullmatch(r"[A-Za-z0-9-]+", locale):
+                continue
+
+            plain = markdown_to_plain(note_text)
+            if not plain:
+                continue
+
+            cl_dir = dest_dir / locale / "changelogs"
+            out_file = (cl_dir / f"{ver_int}.txt").resolve()
+            if not str(out_file).startswith(str(dest_root) + os.sep):
+                continue
+
+            # Preserve any manual Fastlane changelog for this versionCode
+            if out_file.exists():
+                continue
+
+            cl_dir.mkdir(parents=True, exist_ok=True)
+            out_file.write_text(plain + "\n", encoding="utf-8")
+            written += 1
 
     return written
 

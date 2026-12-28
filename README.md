@@ -19,8 +19,7 @@ Official F-Droid repository for free, open-source Android apps by [AlfaazPlus](h
 | App | Package ID | License | Source |
 | --- | --- | --- | --- |
 | **QuranApp** | `com.quranapp.android` | GPL-3.0 | [AlfaazPlus/QuranApp](https://github.com/AlfaazPlus/QuranApp) |
-
-*(More AlfaazPlus apps, such as SunnahApp, will be added here in the future.)*
+| **SunnahApp** | `com.alfaazplus.sunnah` | GPL-3.0 | [AlfaazPlus/SunnahApp](https://github.com/AlfaazPlus/SunnahApp) |
 
 ## Trust & updates
 
@@ -33,5 +32,5 @@ Official F-Droid repository for free, open-source Android apps by [AlfaazPlus](h
 ## Report an issue
 
 - **Repository issues:** [Open an issue in this repo](https://github.com/AlfaazPlus/fdroid/issues)
-- **QuranApp bugs & feature requests:** [AlfaazPlus/QuranApp/issues](https://github.com/AlfaazPlus/QuranApp/issues)
-- **Website:** https://quran.alfaazplus.com/
+- **QuranApp bugs & feature requests:** [AlfaazPlus/QuranApp/issues](https://github.com/AlfaazPlus/QuranApp/issues) · [quran.alfaazplus.com](https://quran.alfaazplus.com/)
+- **SunnahApp bugs & feature requests:** [AlfaazPlus/SunnahApp/issues](https://github.com/AlfaazPlus/SunnahApp/issues) · [sunnah.alfaazplus.com](https://sunnah.alfaazplus.com/)

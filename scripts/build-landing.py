@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a clean, minimal static landing page at site/index.html from index-v2.json."""
+"""Generate a classic, clean, minimal static landing page at site/index.html from index-v2.json."""
 
 from __future__ import annotations
 
@@ -146,10 +146,10 @@ def main() -> int:
             links_html.append(f'<a href="{html.escape(website_url)}" rel="noopener">Website</a>')
         if source_url:
             links_html.append(f'<a href="{html.escape(source_url)}" rel="noopener">Source</a>')
-        inline_links = ' <span aria-hidden="true">·</span> '.join(links_html)
+        inline_links = " · ".join(links_html)
 
         apk_btn = (
-            f'<a class="btn-secondary app-dl" href="{html.escape(apk_link)}">Download APK</a>'
+            f'<a class="btn btn-secondary" href="{html.escape(apk_link)}">Download APK</a>'
             if apk_link
             else ""
         )
@@ -164,18 +164,18 @@ def main() -> int:
 
         app_cards.append(
             f"""
-            <article class="card">
-              <div class="card-top">
+            <article class="app">
+              <div class="app-top">
                 {icon_html}
-                <div class="card-body">
+                <div class="app-body">
                   <h3>{html.escape(name)}</h3>
                   <p class="summary">{html.escape(summary)}</p>
-                  <p class="meta">{meta_line}{(' <span aria-hidden="true">·</span> ' + inline_links) if inline_links else ''}</p>
+                  <p class="meta">{meta_line}{(' · ' + inline_links) if inline_links else ''}</p>
                 </div>
                 {apk_btn}
               </div>
               <details class="checksum">
-                <summary>Package &amp; APK checksum</summary>
+                <summary>Package and APK checksum</summary>
                 <div class="checksum-body">
                   {"".join(details_parts)}
                 </div>
@@ -187,10 +187,10 @@ def main() -> int:
     fingerprint_block = (
         f"""
         <div class="field">
-          <div class="label">SHA-256 Fingerprint</div>
+          <div class="label">SHA-256 fingerprint</div>
           <div class="row">
             <code id="repo-fp" class="mono break">{html.escape(fingerprint)}</code>
-            <button type="button" class="btn-secondary copy-btn" data-copy-target="repo-fp">Copy</button>
+            <button type="button" class="btn btn-secondary copy-btn" data-copy-target="repo-fp">Copy</button>
           </div>
         </div>
         """
@@ -200,10 +200,10 @@ def main() -> int:
 
     qr_block = (
         f"""
-        <div class="qr-box">
+        <figure class="qr-box">
           {qr_svg}
-          <p class="qr-caption">Scan with F-Droid</p>
-        </div>
+          <figcaption>Scan with F-Droid</figcaption>
+        </figure>
         """
         if qr_svg
         else ""
@@ -238,207 +238,234 @@ def main() -> int:
   <meta name="twitter:title" content="{html.escape(repo_name)} — F-Droid Repository" />
   <meta name="twitter:description" content="{html.escape(repo_desc)}" />
   <meta name="twitter:image" content="{html.escape(repo_icon_url)}" />
-  <meta name="theme-color" content="#008b5b" />
+  <meta name="theme-color" content="#f4f1ea" />
   <style>
     :root {{
-      color-scheme: light dark;
-      --bg: #f6fbf9;
+      color-scheme: light;
+      --bg: #f4f1ea;
       --surface: #ffffff;
-      --border: #e5e7eb;
-      --text: #111827;
-      --muted: #4b5563;
-      --accent: #008b5b;
-      --accent-hover: #006f4a;
-      --accent-soft: #f0f9f7;
-    }}
-    @media (prefers-color-scheme: dark) {{
-      :root {{
-        --bg: #111827;
-        --surface: #1f2937;
-        --border: #374151;
-        --text: #f9fafb;
-        --muted: #cbd5e1;
-        --accent: #008b5b;
-        --accent-hover: #006f4a;
-        --accent-soft: #0f2920;
-      }}
+      --inset: #f7f5f0;
+      --border: #d8d2c6;
+      --text: #1c1917;
+      --muted: #57534e;
+      --link: #1d4e89;
+      --accent: #1f4d3a;
+      --accent-hover: #16382a;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.06), 0 8px 20px rgba(28, 25, 23, 0.05);
     }}
     * {{ box-sizing: border-box; }}
     body {{
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
+      font-size: 1rem;
     }}
-    main {{ max-width: 760px; margin: 0 auto; padding: 2.25rem 1.25rem 3.5rem; }}
-    .brand {{ display: flex; align-items: center; gap: 0.85rem; margin-bottom: 0.6rem; }}
-    .brand-icon {{ width: 44px; height: 44px; border-radius: 0.75rem; border: 1px solid var(--border); background: var(--surface); flex-shrink: 0; }}
-    h1 {{ font-size: clamp(1.55rem, 4vw, 2.05rem); margin: 0; line-height: 1.2; letter-spacing: -0.02em; }}
-    h2 {{ font-size: 1.15rem; margin: 2rem 0 0.75rem; }}
-    h3 {{ font-size: 1.05rem; margin: 0 0 0.15rem; }}
-    .lead {{ color: var(--muted); margin: 0 0 0.35rem; }}
-    .updated {{ color: var(--muted); font-size: 0.85rem; margin: 0 0 1.4rem; }}
+    main {{ max-width: 46rem; margin: 0 auto; padding: 2.25rem 1.25rem 3.25rem; }}
+    a {{ color: var(--link); }}
+    header {{
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      margin-bottom: 1.5rem;
+    }}
+    .brand-icon {{
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }}
+    h1 {{
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: clamp(1.55rem, 3.5vw, 1.9rem);
+      font-weight: 700;
+      margin: 0 0 0.3rem;
+      line-height: 1.2;
+    }}
+    h2 {{
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 1.85rem 0 0.75rem;
+    }}
+    h3 {{ font-size: 1.05rem; margin: 0 0 0.2rem; }}
+    .lead {{ margin: 0; color: var(--muted); }}
+    .updated {{ color: var(--muted); font-size: 0.85rem; margin: 0.3rem 0 0; }}
     .panel {{
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 1rem;
-      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      padding: 1.15rem 1.2rem 1.2rem;
     }}
-    .repo-grid {{
+    .repo {{
       display: grid;
       grid-template-columns: 1fr auto;
       gap: 1.25rem;
       align-items: start;
     }}
     .repo-fields {{ min-width: 0; }}
-    .field + .field {{ margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--border); }}
+    .field + .field {{ margin-top: 0.95rem; }}
     .label {{
       font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
+      font-weight: 700;
       letter-spacing: 0.04em;
+      text-transform: uppercase;
       color: var(--muted);
       margin-bottom: 0.35rem;
     }}
     .row {{ display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: stretch; }}
-    code {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem; }}
+    code {{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+    }}
     .mono {{
       display: block;
-      background: var(--accent-soft);
-      border: 1px solid var(--border);
-      border-radius: 0.625rem;
-      padding: 0.55rem 0.75rem;
-      flex: 1 1 200px;
+      flex: 1 1 14rem;
       min-width: 0;
-      overflow-x: auto;
+      background: var(--inset);
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      overflow-wrap: anywhere;
     }}
     .break {{ word-break: break-all; }}
     .qr-box {{
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.6rem;
+      margin: 0;
+      text-align: center;
+      background: var(--inset);
       border: 1px solid var(--border);
-      border-radius: 0.75rem;
-      background: #ffffff;
+      padding: 0.7rem 0.7rem 0.55rem;
     }}
-    .qr-svg {{ width: 124px; height: 124px; display: block; }}
-    .qr-caption {{ margin: 0; font-size: 0.75rem; color: #4b5563; }}
-    .actions {{ display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.15rem; align-items: center; }}
-    .btn-primary, .btn-secondary {{
+    .qr-svg {{ width: 124px; height: 124px; display: block; margin: 0 auto; background: #fff; }}
+    .qr-box figcaption {{ margin: 0.4rem 0 0; font-size: 0.78rem; color: var(--muted); }}
+    .actions {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+      margin-top: 1.05rem;
+    }}
+    .btn {{
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 0.6rem 1rem;
-      border-radius: 0.625rem;
-      font-weight: 600;
+      padding: 0.48rem 0.85rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
       font-size: 0.9rem;
+      font-weight: 600;
       text-decoration: none;
       cursor: pointer;
-      border: 1px solid transparent;
       white-space: nowrap;
     }}
-    .btn-primary {{ background: var(--accent); color: #fff; }}
-    .btn-primary:hover {{ background: var(--accent-hover); }}
-    .btn-secondary {{ background: var(--surface); color: var(--accent); border-color: var(--border); }}
-    .btn-secondary:hover {{ border-color: var(--accent); background: var(--accent-soft); }}
-    .status {{ font-size: 0.8rem; color: var(--accent); min-height: 1em; }}
-    .card {{
+    .btn:hover {{ background: var(--inset); }}
+    .btn-primary {{
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }}
+    .btn-primary:hover {{ background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }}
+    .btn-secondary {{ color: var(--text); }}
+    .status {{ font-size: 0.82rem; color: var(--muted); }}
+    .app {{
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 1rem;
-      padding: 1.1rem 1.25rem;
+      box-shadow: var(--shadow);
+      padding: 1rem 1.1rem;
       margin-bottom: 0.75rem;
     }}
-    .card-top {{
+    .app-top {{
       display: flex;
-      gap: 0.9rem;
+      gap: 0.85rem;
       align-items: center;
     }}
     .app-icon {{
       width: 48px;
       height: 48px;
-      border-radius: 0.75rem;
-      border: 1px solid var(--border);
       flex-shrink: 0;
       object-fit: cover;
-      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      background: var(--inset);
     }}
-    .card-body {{ flex: 1 1 auto; min-width: 0; }}
-    .summary {{ margin: 0 0 0.25rem; color: var(--muted); font-size: 0.92rem; }}
-    .meta {{ margin: 0; font-size: 0.82rem; color: var(--muted); }}
-    .meta a {{ color: var(--accent); text-decoration: none; }}
-    .meta a:hover {{ text-decoration: underline; }}
+    .app-icon.placeholder {{ background: var(--inset); }}
+    .app-body {{ flex: 1 1 auto; min-width: 0; }}
+    .summary {{ margin: 0 0 0.25rem; color: var(--muted); font-size: 0.94rem; }}
+    .meta {{ margin: 0; font-size: 0.84rem; color: var(--muted); }}
     .checksum {{
       margin-top: 0.8rem;
-      padding-top: 0.65rem;
+      padding-top: 0.7rem;
       border-top: 1px solid var(--border);
-      font-size: 0.8rem;
+      font-size: 0.84rem;
       color: var(--muted);
     }}
-    .checksum summary {{ cursor: pointer; font-weight: 500; user-select: none; }}
+    .checksum summary {{ cursor: pointer; font-weight: 600; color: var(--text); }}
     .checksum-body {{
       margin-top: 0.45rem;
       display: flex;
       flex-direction: column;
-      gap: 0.25rem;
+      gap: 0.3rem;
+    }}
+    .checksum code {{
+      background: var(--inset);
+      border: 1px solid var(--border);
+      padding: 0.05em 0.3em;
     }}
     .notes {{
       margin: 0;
-      padding-inline-start: 1.2rem;
+      padding: 0.95rem 1.1rem 0.95rem 2.1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
       color: var(--muted);
-      font-size: 0.9rem;
     }}
-    .notes li + li {{ margin-top: 0.35rem; }}
+    .notes li + li {{ margin-top: 0.4rem; }}
     footer {{
-      margin-top: 2.25rem;
-      padding-top: 1.15rem;
-      border-top: 1px solid var(--border);
-      font-size: 0.82rem;
+      margin-top: 1.75rem;
+      font-size: 0.85rem;
       color: var(--muted);
     }}
-    footer a {{ color: var(--accent); text-decoration: none; }}
-    footer a:hover {{ text-decoration: underline; }}
     @media (max-width: 640px) {{
-      main {{ padding: 1.5rem 1rem 3rem; }}
-      .repo-grid {{ grid-template-columns: 1fr; }}
+      main {{ padding: 1.5rem 1rem 2.75rem; }}
+      header {{ align-items: flex-start; }}
+      .repo {{ grid-template-columns: 1fr; }}
       .qr-box {{ justify-self: start; }}
-      .card-top {{ flex-wrap: wrap; }}
-      .app-dl {{ width: 100%; }}
-      .btn-primary, .copy-btn {{ flex: 1 1 auto; }}
+      .app-top {{ flex-wrap: wrap; }}
+      .app-top .btn {{ width: 100%; }}
     }}
   </style>
 </head>
 <body>
   <main>
-    <div class="brand">
-      <img src="./icon.png" alt="{html.escape(repo_name)} logo" width="44" height="44" class="brand-icon" />
-      <h1>{html.escape(repo_name)} F-Droid Repository</h1>
-    </div>
-    <p class="lead">{html.escape(repo_desc)}</p>
-    {updated_html}
+    <header>
+      <img src="./icon.png" alt="" width="52" height="52" class="brand-icon" />
+      <div>
+        <h1>{html.escape(repo_name)} F-Droid Repository</h1>
+        <p class="lead">{html.escape(repo_desc)}</p>
+        {updated_html}
+      </div>
+    </header>
 
-    <section class="panel" aria-label="Repository details">
-      <div class="repo-grid">
-        <div class="repo-fields">
-          <div class="field">
-            <div class="label">Repository URL</div>
-            <div class="row">
-              <code id="repo-url" class="mono">{html.escape(repo_url)}</code>
-              <button type="button" class="btn-secondary copy-btn" data-copy-target="repo-url">Copy</button>
-            </div>
-          </div>
-          {fingerprint_block}
-          <div class="actions">
-            <a class="btn-primary" href="{html.escape(fdroid_uri)}">Add to F-Droid</a>
-            <a class="btn-secondary" href="https://quran.alfaazplus.com/">QuranApp Website</a>
-            <span id="copy-status" class="status" role="status" aria-live="polite"></span>
+    <h2>Add this repository</h2>
+    <section class="panel repo" aria-label="Repository details">
+      <div class="repo-fields">
+        <div class="field">
+          <div class="label">Repository URL</div>
+          <div class="row">
+            <code id="repo-url" class="mono">{html.escape(repo_url)}</code>
+            <button type="button" class="btn btn-secondary copy-btn" data-copy-target="repo-url">Copy</button>
           </div>
         </div>
-        {qr_block}
+        {fingerprint_block}
+        <div class="actions">
+          <a class="btn btn-primary" href="{html.escape(fdroid_uri)}">Add to F-Droid</a>
+          <span id="copy-status" class="status" role="status" aria-live="polite"></span>
+        </div>
       </div>
+      {qr_block}
     </section>
 
     <h2>Included Apps</h2>

@@ -10,6 +10,16 @@
       "assetPattern": "^.*\\.apk$",
       "fastlanePath": "fastlane/metadata/android",
       "changelogsPath": "inventory/versions/app_updates_v2.json"
+    },
+    {
+      "id": "com.alfaazplus.sunnah",
+      "name": "SunnahApp",
+      "githubRepo": "AlfaazPlus/SunnahApp",
+      "enabled": true,
+      "keepReleases": 3,
+      "assetPattern": "^.*\\.apk$",
+      "fastlanePath": "fastlane/metadata/android",
+      "changelogsPath": "inventory/versions/app_updates_v2.json"
     }
   ]
 }
