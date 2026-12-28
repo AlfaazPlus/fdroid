@@ -5,8 +5,8 @@ on:
   repository_dispatch:
     types: [new-release]
   schedule:
-    # Daily safety net in case a release webhook is missed
-    - cron: "0 6 * * *"
+    # Run every 3 days as a safety net in case a release webhook is missed
+    - cron: "0 6 */3 * *"
   push:
     branches: [master]
     paths:
